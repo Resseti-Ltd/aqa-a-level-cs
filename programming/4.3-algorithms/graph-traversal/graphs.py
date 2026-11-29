@@ -2,7 +2,10 @@
 
 Graphs are adjacency lists: {'A': ['B', 'C'], 'B': ['A'], ...}
 Explore neighbours in the order they are listed.
-Run: pytest programming/4.3-algorithms/graph-traversal
+What to do: replace each line that says `raise NotImplementedError` with your own code.
+Don't rename anything (classes, functions, self.items and so on), or the checker can't find your work.
+Save the file (Ctrl+S, or Cmd+S on a Mac) before you check it.
+How to check your work: open check.py (in the main folder) in IDLE and press F5.
 """
 
 
