@@ -1,6 +1,5 @@
 """Tests for queues.py. Each failure says what kind of mistake it looks like."""
 import importlib.util, os, pathlib
-import pytest
 
 _here = pathlib.Path(__file__).parent
 _path = (_here.parents[1] / 'solutions' / 'queues.py') if os.environ.get('SOLUTIONS') else (_here / 'queues.py')
@@ -9,6 +8,22 @@ q = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(q)
 
 PE = "Process error: "
 KG = "Knowledge gap: "
+
+
+class expect_error:
+    """Use as `with expect_error(SomeError, "message"):`. The code inside must raise SomeError."""
+    def __init__(self, error, message=None):
+        self.error = error
+        self.message = message or (PE + f"this should raise {error.__name__}, but nothing was raised. "
+                                   "Did you check for this case before doing anything else?")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, value, tb):
+        if kind is None:
+            raise AssertionError(self.message)
+        return issubclass(kind, self.error)  # True swallows the expected error; anything else carries on
 
 
 # ---------- linear queue
@@ -28,7 +43,7 @@ def test_linear_empty_and_full():
     assert not lq.is_full(), PE + "1 of 2 places used is not full. Off by one? Full is rear == size - 1."
     lq.enqueue(2)
     assert lq.is_full(), PE + "2 of 2 places used should be full."
-    with pytest.raises(q.QueueFullError):
+    with expect_error(q.QueueFullError):
         lq.enqueue(3)
 
 
@@ -39,7 +54,7 @@ def test_linear_space_is_not_reused():
 
 
 def test_linear_dequeue_empty_raises():
-    with pytest.raises(q.QueueEmptyError):
+    with expect_error(q.QueueEmptyError):
         q.LinearQueue(3).dequeue()
 
 
@@ -61,7 +76,7 @@ def test_circular_reuses_space():
     assert not cq.is_full(), KG + "a circular queue reuses the space freed at the front, so it should not be full."
     cq.enqueue("c")
     assert cq.is_full()
-    with pytest.raises(q.QueueFullError):
+    with expect_error(q.QueueFullError):
         cq.enqueue("d")
 
 
@@ -69,7 +84,7 @@ def test_circular_empty_after_draining():
     cq = q.CircularQueue(2)
     cq.enqueue(1); cq.dequeue()
     assert cq.is_empty(), PE + "after removing the only item, the queue should be empty again."
-    with pytest.raises(q.QueueEmptyError):
+    with expect_error(q.QueueEmptyError):
         cq.dequeue()
 
 
@@ -96,8 +111,8 @@ def test_priority_full_and_empty():
     assert pq.is_empty()
     pq.enqueue("x", 1)
     assert pq.is_full()
-    with pytest.raises(q.QueueFullError):
+    with expect_error(q.QueueFullError):
         pq.enqueue("y", 1)
     pq.dequeue()
-    with pytest.raises(q.QueueEmptyError):
+    with expect_error(q.QueueEmptyError):
         pq.dequeue()
