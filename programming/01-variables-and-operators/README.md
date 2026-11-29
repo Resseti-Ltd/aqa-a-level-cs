@@ -6,9 +6,9 @@ Topic 1 of 19. Before this: nothing, start here. Next: [02 Selection (if, elif, 
 
 ## The idea in plain English
 
-A **variable** is a named box that holds a value. `age = 16` puts 16 in a box called `age`. You can change what's in the box later.
+A **variable** is a container that holds a value. `age = 16` puts 16 in a box called `age`. You can change it's value later.
 
-A **constant** is a box whose value never changes, like `VAT_RATE = 0.2`. Giving it a name makes code easier to read, and if VAT changes you only edit one line. Python writes constants in CAPITALS by habit.
+A **constant** is a container whose value never changes, like `VAT_RATE = 0.2`. Giving it a name makes code easier to read, and if VAT changes you only edit one line. Python writes constants in CAPITALS by habit.
 
 Every value has a **data type**:
 
@@ -24,16 +24,21 @@ Every value has a **data type**:
 
 | What | Pseudocode | Python | `17 ? 5` gives |
 |---|---|---|---|
-| Real division | `/` | `/` | `3.4` |
+| Addition | `+` | `+` | `22` |
+| Subtraction | `-` | `-` | `12` |
+| Multiplication | `*` | `*` | `85` |
+| "Real" division | `/` | `/` | `3.4` |
 | Integer division (whole part) | `DIV` | `//` | `3` |
 | Remainder | `MOD` | `%` | `2` |
 | Power | `^` | `**` | `1419857` |
 
 **Rounding** goes to the nearest whole number (3.7 becomes 4). **Truncating** just chops off the decimals (3.7 becomes 3, and -3.7 becomes -3). One Python quirk: `round(2.5)` gives `2`, because Python rounds exact halves to the even number. The checks here avoid exact halves.
 
-**Relational operators** compare and give True or False: `==` `!=` `<` `>` `<=` `>=`. Note `==` compares, `=` assigns.
+**Relational operators** compare two values and give True or False: `==` (equal to), `!=` (not equal to), `<` (less than), `>` (greater than), `<=` (less than or equal to) and `>=` (greater than or equal to). Note that `==` compares, while `=` assigns.
 
-**Boolean operators** combine True/False values: `and`, `or`, `not`. **XOR** (exclusive or) is True when exactly one side is True.
+**Boolean operators** combine True/False values: `and` is True when both sides are True, `or` is True when at least one side is True, and `not` flips a value, so `not False` is True. **XOR** (exclusive or) is True when exactly one side is True.
+
+**Shortcut:** `n //= 5` means the same as `n = n // 5`. This works for every operator: `+=`, `-=`, `*=`, `/=`, `//=`, `%=` and `**=`. It's fine in your code, but in exam pseudocode write it out in full: `n ← n DIV 5`.
 
 ## Worked example
 
