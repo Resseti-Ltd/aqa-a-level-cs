@@ -7,7 +7,7 @@ Most revision material only tells you whether you got something right. These res
 - a **process error** means you know the method but slipped when you used it (fix: check your working)
 - a **knowledge gap** means the idea itself needs another look (fix: reread the topic)
 
-**You don't need to be "techy" to use any of this.** If you've never used GitHub before, that's fine: everything below is step by step.
+**You don't need to be "technical" to use any of this.** If you've never used GitHub before, that's fine: everything below is step by step.
 
 ## What's here
 
