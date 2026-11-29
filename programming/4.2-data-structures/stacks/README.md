@@ -2,6 +2,8 @@
 
 **AQA 7517 spec: 4.2.3 Stacks**
 
+Exercise 1 of 3. Start here if you're new.
+
 A stack is a **last in, first out (LIFO)** structure. The last item you push is the first one you pop, like a pile of plates.
 
 ```
@@ -46,13 +48,75 @@ items: [ 5 ][ 8 ][ 3 ][   ][   ]
 
 ## Your turn
 
-1. Open `stack.py` and complete each method. Don't use Python's `list.append` or `list.pop`: use the array and the top pointer.
-2. Run the tests from the repo root:
+Open `stack.py` in IDLE. Replace each `raise NotImplementedError` with your own code, in this order:
 
+| Method | In plain English | Roughly how long |
+|---|---|---|
+| `is_empty` | Is the top pointer still at -1? | 1 line |
+| `is_full` | Is the top pointer at the last index? | 1 line |
+| `push` | If full, raise `StackFullError`. Otherwise move `top` up one, then put the item there. | 4 lines |
+| `pop` | If empty, raise `StackEmptyError`. Otherwise take the item at `top`, move `top` down one, then return the item. | 5 lines |
+| `peek` | If empty, raise `StackEmptyError`. Otherwise return the item at `top` without moving anything. | 3 lines |
+
+Use `self.items` and `self.top` only: don't use Python's built-in `append` or `pop`. The exam expects you to understand the pointer, and these built-ins hide it.
+
+Never written a method before? The [first one is walked through here](../../README.md#your-first-method-step-by-step).
+
+## Hints
+
+Stuck? Open one hint at a time. Each one gives away a little more.
+
+<details>
+<summary>Hint 1: is_full</summary>
+
+The array has `self.size` boxes, numbered from 0. So the last box is number `self.size - 1`, not `self.size`. The stack is full when `top` is pointing at that last box.
+
+</details>
+
+<details>
+<summary>Hint 2: raising an error</summary>
+
+To stop with an error, write `raise StackFullError()`. Put the check first, so nothing changes if the stack is full:
+
+```python
+if self.is_full():
+    raise StackFullError()
 ```
-pytest programming/4.2-data-structures/stacks
+
+You can call your own methods with `self.` in front, like `self.is_full()`.
+
+</details>
+
+<details>
+<summary>Hint 3: the order in push and pop</summary>
+
+Order matters, and it's the most common slip:
+
+- **push:** move first, then store. `self.top = self.top + 1`, then `self.items[self.top] = item`.
+- **pop:** read first, then move. Save `self.items[self.top]` in a variable, take 1 off `self.top`, then return the variable.
+
+</details>
+
+<details>
+<summary>Hint 4: pop in full</summary>
+
+```python
+def pop(self):
+    if self.is_empty():
+        raise StackEmptyError()
+    item = self.items[self.top]
+    self.top = self.top - 1
+    return item
 ```
 
-When a test fails, read the message. It tells you whether it looks like a **process error** (you know the idea but slipped when applying it) or a **knowledge gap** (the idea itself needs another look).
+`peek` is the same without the line that moves `top`.
 
-The worked solution is in `programming/solutions/stack.py`. Try it yourself first.
+</details>
+
+## Check your work
+
+Open `check.py` (in the main folder) in IDLE, press **F5**, and pick **stacks**. Each line tells you PASS, NOT YET, ERROR or NOT STARTED. A NOT YET message says whether it looks like a **process error** (you know the idea but slipped) or a **knowledge gap** (reread this page). Fix, save, check again.
+
+Not set up yet? Follow the [step-by-step guide on the main page](../../../README.md#i-want-to-try-the-programming-exercises).
+
+The worked solution is in [`programming/solutions/stack.py`](../../solutions/stack.py).

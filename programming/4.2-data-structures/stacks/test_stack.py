@@ -1,6 +1,5 @@
 """Tests for stack.py. Each failure says what kind of mistake it looks like."""
 import importlib.util, os, pathlib
-import pytest
 
 # Tests your stack.py. Set SOLUTIONS=1 to test the worked solution instead.
 _here = pathlib.Path(__file__).parent
@@ -11,6 +10,22 @@ Stack, StackFullError, StackEmptyError = _mod.Stack, _mod.StackFullError, _mod.S
 
 PE = "Process error: "   # you know the idea, but slipped applying it
 KG = "Knowledge gap: "   # the idea itself needs another look
+
+
+class expect_error:
+    """Use as `with expect_error(SomeError, "message"):`. The code inside must raise SomeError."""
+    def __init__(self, error, message=None):
+        self.error = error
+        self.message = message or (PE + f"this should raise {error.__name__}, but nothing was raised. "
+                                   "Did you check for this case before doing anything else?")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, value, tb):
+        if kind is None:
+            raise AssertionError(self.message)
+        return issubclass(kind, self.error)  # True swallows the expected error; anything else carries on
 
 
 def test_new_stack_is_empty():
@@ -50,16 +65,16 @@ def test_push_onto_full_stack_raises():
     s = Stack(2)
     s.push(1)
     s.push(2)
-    with pytest.raises(StackFullError):
+    with expect_error(StackFullError):
         s.push(3)
     assert s.pop() == 2, PE + "a failed push must not change the stack. Check fullness BEFORE moving top."
 
 
 def test_pop_from_empty_stack_raises():
     s = Stack(2)
-    with pytest.raises(StackEmptyError):
+    with expect_error(StackEmptyError):
         s.pop()
-    with pytest.raises(StackEmptyError):
+    with expect_error(StackEmptyError):
         s.peek()
 
 
