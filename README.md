@@ -14,7 +14,7 @@ Most revision material only tells you whether you got something right. These res
 | Folder | What you get | What you need |
 |---|---|---|
 | [`data-representation`](data-representation) | Six slide decks covering all of section 4.5: binary, two's complement, floating point, character codes, images, sound, compression and encryption. Worked examples, practice questions and answers. | Nothing. Just open the PDFs. |
-| [`programming`](programming) | Exercises on stacks, queues and graphs. You write the code, then a checker tells you what's right and what kind of mistake you made. Worked solutions included. | Python (free, about 5 minutes to install). |
+| [`programming`](programming) | 19 topics taking you from your first variable to Dijkstra's algorithm, covering all the programming in the spec. Every topic has ★ Warm-up, ★★ Core and ★★★ Exam stretch exercises. You write the code, then a checker tells you what's right and what kind of mistake you made. Worked solutions included. | Python (free, about 5 minutes to install). |
 
 ## I just want the slides
 
@@ -49,31 +49,34 @@ A "repository" (or "repo") is just a folder of files stored on GitHub.
 
 ### Step 3: do an exercise
 
-Start with **stacks**: it's the gentlest one.
+The topics are numbered in learning order. If you're new to programming, start at **01**. If you're confident, the [learning path](programming#the-learning-path) shows what each topic covers, so you can jump to what you need.
 
-1. Open the folder `programming`, then `4.2-data-structures`, then `stacks`.
-2. Read the explanation on the [stacks page](programming/4.2-data-structures/stacks) (it's the same as the `README.md` file in that folder).
-3. Open IDLE, choose **File > Open**, and open `stack.py` from that folder.
+1. Open the folder `programming`, then `01-variables-and-operators`.
+2. Read the explanation on the [topic page](programming/01-variables-and-operators) (it's the same as the `README.md` file in that folder).
+3. Open IDLE, choose **File > Open**, and open `variables.py` from that folder.
 4. Find the first line that says `raise NotImplementedError`. Replace it with your own code. Save with **Ctrl+S** (or **Cmd+S** on a Mac).
 
-Never written a method inside a class before? The [programming guide](programming#your-first-method-step-by-step) walks through the first one with you.
+Never written a function before? The [programming guide](programming#your-first-function-step-by-step) walks through the first one with you.
+
+Every topic has three levels: **★ Warm-up** (the basic idea), **★★ Core** (what the spec expects) and **★★★ Exam stretch** (harder exam questions). Do them in that order, and don't worry if you stop before the stretch.
 
 ### Step 4: check your work
 
 1. In IDLE, choose **File > Open** and open `check.py`. It's in the main `aqa-a-level-cs-main` folder, not inside `programming`.
 2. Press **F5** (or choose **Run > Run Module** from the menu).
-3. Type the number of the exercise (for example `1` for stacks) and press **Enter**.
+3. Type the number of the topic (for example `1`) and press **Enter**.
 
-You'll see a line for each check:
+You'll see a line for each check, grouped by level:
 
 ```
-  [ PASS ]  new stack is empty
+  ★ Warm-up
+    [ PASS ]  rectangle area
+    [ PASS ]  price with vat
+    [ NOT YET ]  mean of three
+        Knowledge gap: you used integer division, which throws the remainder away. Use / for real division.
 
-  [ NOT YET ]  full exactly at size
-      Process error: with 3 of 3 places used the stack is full. Check your is_full condition: top == size - 1.
-
-  [ NOT STARTED ]  peek does not remove
-      You haven't written this part yet (it still says raise NotImplementedError).
+  ★★ Core
+    [ NOT STARTED ]  split minutes
 ```
 
 - **PASS**: that part works.

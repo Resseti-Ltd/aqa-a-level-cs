@@ -8,7 +8,7 @@ HOW TO USE THIS FILE
 You don't need to change anything in this file, or understand how it works.
 Everything you need to write goes in the exercise files inside the "programming" folder.
 
-(If you use a terminal instead, run:  python check.py   or   python check.py stacks)
+(If you use a terminal instead, run:  python check.py   or   python check.py 01-variables-and-operators)
 """
 import importlib.util
 import os
@@ -32,18 +32,20 @@ ERROR_HELP = {
 }
 
 
+LEVELS = {"1": "★ Warm-up", "2": "★★ Core", "3": "★★★ Exam stretch"}
+
+
 def find_exercises():
-    """Every folder in programming/ that has a test file in it."""
-    start_with = ["stacks", "queues", "graph-traversal"]  # easiest first
-    found = [(f.parent.name, f) for f in PROGRAMMING.glob("*/*/test_*.py")]
-    return sorted(found, key=lambda e: (start_with.index(e[0]) if e[0] in start_with else len(start_with), e[0]))
+    """Every topic folder in programming/ that has a test file in it, in learning order."""
+    found = [(f.parent.name, f) for f in PROGRAMMING.glob("*/test_*.py") if f.parent.name != "solutions"]
+    return sorted(found)
 
 
 def where_in_your_code(tb):
     """The line in an exercise file (not a test file) where things went wrong, if there is one."""
     for frame in reversed(traceback.extract_tb(tb)):
         name = pathlib.Path(frame.filename).name
-        if not name.startswith("test_") and name != "check.py" and PROGRAMMING in pathlib.Path(frame.filename).resolve().parents:
+        if not name.startswith("test_") and name not in ("check.py", "checking.py") and PROGRAMMING in pathlib.Path(frame.filename).resolve().parents:
             return f"{name}, line {frame.lineno}: {(frame.line or '').strip()}"
     return None
 
@@ -76,46 +78,60 @@ def run(name, test_file):
         return 0, 1, 0
 
     passed = failed = not_started = 0
+    by_level = {}
+    current_level = None
     for test_name in [n for n in vars(tests) if n.startswith("test_")]:  # in the order they are written
         test = getattr(tests, test_name)
-        title = test_name[5:].replace("_", " ")
+        parts = test_name.split("_", 2)
+        level = parts[1] if len(parts) == 3 and parts[1] in LEVELS else None
+        title = (parts[2] if level else test_name[5:]).replace("_", " ")
+        if level != current_level and level:
+            print(f"\n  {LEVELS[level]}")
+            current_level = level
+        tally = by_level.setdefault(level, [0, 0])
+        tally[1] += 1
         try:
             test()
         except NotImplementedError:
             not_started += 1
-            print(f"\n  [ NOT STARTED ]  {title}")
-            print("      You haven't written this part yet (it still says raise NotImplementedError).")
+            print(f"    [ NOT STARTED ]  {title}")
             continue
         except AssertionError as e:
             failed += 1
-            print(f"\n  [ NOT YET ]  {title}")
+            print(f"    [ NOT YET ]  {title}")
             message = str(e)
             if message:
-                print(f"      {message}")
+                print(f"        {message}")
             else:
                 line = traceback.extract_tb(e.__traceback__)[-1].line
-                print(f"      Your code gave a different answer from the one expected. The check was: {line}")
+                print(f"        Your code gave a different answer from the one expected. The check was: {line}")
             continue
         except Exception as e:
             failed += 1
             kind = type(e).__name__
-            print(f"\n  [ ERROR ]  {title}")
-            print(f"      Your code crashed with {kind}: {e}")
+            print(f"    [ ERROR ]  {title}")
+            print(f"        Your code crashed with {kind}: {e}")
             spot = where_in_your_code(e.__traceback__)
             if spot:
-                print(f"      Where: {spot}")
-            print(f"      What it usually means: {ERROR_HELP.get(kind, 'read the message above and look at the line it points to.')}")
+                print(f"        Where: {spot}")
+            print(f"        What it usually means: {ERROR_HELP.get(kind, 'read the message above and look at the line it points to.')}")
             continue
         passed += 1
-        print(f"\n  [ PASS ]  {title}")
+        tally[0] += 1
+        print(f"    [ PASS ]  {title}")
 
     total = passed + failed + not_started
     print("\n" + "-" * 60)
-    print(f"  {passed} of {total} checks passed.")
+    for level, (ok, count) in by_level.items():
+        if level:
+            print(f"  {LEVELS[level]}: {ok} of {count} passed")
+    print(f"  Total: {passed} of {total} checks passed.")
     if passed == total:
-        print("  Everything passes. Nice work. Compare with the worked solution in programming/solutions/ to see another way.")
+        print("  Everything passes, all three levels. Nice work.")
+        print("  Compare with the worked solution in programming/solutions/ to see another way, then move on to the next topic.")
     elif not_started == total:
-        print("  Nothing written yet. Open the exercise file and start with the first TODO.")
+        print("  Nothing written yet. Open the exercise file and start with the first ★ Warm-up function.")
+        print("  (NOT STARTED just means it still says raise NotImplementedError. That's normal at the start.)")
     else:
         print("  'Process error' means you know the idea but slipped applying it: check your working.")
         print("  'Knowledge gap' means the idea itself needs another look: reread the topic's README.")
@@ -131,7 +147,7 @@ def main():
     exercises = find_exercises()
 
     if args:  # run from a terminal, e.g. python check.py stacks   or   python check.py --all
-        chosen = exercises if "--all" in args else [e for e in exercises if e[0] in args]
+        chosen = exercises if "--all" in args else [e for e in exercises if e[0] in args or e[0][3:] in args or e[0][:2] in [a.zfill(2) for a in args]]
         if not chosen:
             print("No exercise with that name. Choose from: " + ", ".join(n for n, _ in exercises))
             sys.exit(2)
@@ -139,9 +155,9 @@ def main():
         sys.exit(0 if all(fail == 0 and ns == 0 for _, fail, ns in results) else 1)
 
     while True:  # menu, for IDLE or double-clicking
-        print("\nWhich exercise do you want to check?\n")
+        print("\nWhich topic do you want to check? (They're in learning order: start at 1.)\n")
         for i, (name, _) in enumerate(exercises, 1):
-            print(f"  {i}. {name}")
+            print(f"  {i:>2}. {name[3:].replace('-', ' ')}")
         choice = input("\nType a number and press Enter (or just press Enter to stop): ").strip()
         if not choice:
             break
